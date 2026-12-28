@@ -70,62 +70,11 @@ jobs:
             fi
           done
 
+      - name: Extract Quality Metrics
+        run: python3 scripts/extract-quality-metrics.py
+
       - name: Create Quality Portal
-        run: |
-          VERSION=$(mvn -q -ntp help:evaluate \
-            -Dexpression=project.version \
-            -DforceStdout)
-
-          BUILD_DATE=$(date -u '+%d/%m/%Y %H:%M UTC')
-          COMMIT_SHA="${GITHUB_SHA}"
-
-          cat > quality/index.html <<EOF
-          <!DOCTYPE html>
-          <html lang="pt-BR">
-          <head>
-            <meta charset="UTF-8">
-            <title>Projeto Babilônia</title>
-            <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-          </head>
-          <body class="m-5">
-
-            <h1>Portal de Qualidade - Babilônia</h1>
-            <hr>
-
-            <p><strong>Versão:</strong> ${VERSION}</p>
-            <p><strong>Build:</strong> ${BUILD_DATE}</p>
-            <p><strong>Commit:</strong> ${COMMIT_SHA}</p>
-
-            <h2>Relatórios gerados automaticamente:</h2>
-
-            <ul>
-          EOF
-
-          if [ -f quality/coverage/index.html ]; then
-            echo '<li>📊 <a href="coverage/index.html">Cobertura de Testes (JaCoCo)</a></li>' >> quality/index.html
-          fi
-
-          if [ -f quality/javadocs/index.html ]; then
-            echo '<li>📚 <a href="javadocs/index.html">Documentação (Javadocs)</a></li>' >> quality/index.html
-          fi
-
-          if [ -f quality/checkstyle.html ]; then
-            echo '<li>✅ <a href="checkstyle.html">Relatório de Estilo (Checkstyle)</a></li>' >> quality/index.html
-          fi
-
-          if [ -f quality/spotbugs.html ]; then
-            echo '<li>🐞 <a href="spotbugs.html">Relatório de Bugs (SpotBugs)</a></li>' >> quality/index.html
-          fi
-
-          cat >> quality/index.html <<EOF
-            </ul>
-            <hr>
-            <p>(c)2026 WagnerSoft IT Solutions.</p>
-
-          </body>
-          </html>
-          EOF
+        run: bash scripts/generate-quality.sh
 
       - name: Upload Quality Reports
         uses: actions/upload-artifact@v7
