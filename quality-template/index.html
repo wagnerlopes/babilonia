@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Portal de Qualidade | Babilônia</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Projeto Babilônia</h1>
+    <p>Portal de Qualidade de Software</p>
+</header>
+
+<main>
+
+    <section class="build-info">
+        <h2>Informações do Build</h2>
+
+        <p>Versão: {{VERSION}}</p>
+        <p>Build: {{BUILD_DATE}}</p>
+        <p>Commit: {{COMMIT_SHA}}</p>
+    </section>
+
+    <section class="quality-dashboard">
+
+      <div class="dashboard-heading">
+        <h2>Indicadores de Qualidade</h2>
+        <p>Métricas obtidas automaticamente do último build.</p>
+      </div>
+
+      <div class="metrics-grid">
+
+        <article class="metric-card">
+            <span class="metric-label">Cobertura de linhas</span>
+            <strong id="coverage-lines">N/D</strong>
+            <div class="progress-track">
+                <div id="coverage-progress" class="progress-fill"></div>
+            </div>
+            <small>JaCoCo</small>
+        </article>
+
+        <article class="metric-card">
+            <span class="metric-label">Cobertura de branches</span>
+            <strong id="coverage-branches">N/D</strong>
+            <small>JaCoCo</small>
+        </article>
+
+        <article class="metric-card">
+            <span class="metric-label">Problemas identificados</span>
+            <strong id="spotbugs-total">N/D</strong>
+            <small>SpotBugs</small>
+        </article>
+
+        <article class="metric-card">
+            <span class="metric-label">Prioridade alta</span>
+            <strong id="spotbugs-high">N/D</strong>
+            <small>SpotBugs</small>
+        </article>
+
+        <article class="metric-card">
+            <span class="metric-label">Prioridade média</span>
+            <strong id="spotbugs-medium">N/D</strong>
+            <small>SpotBugs</small>
+        </article>
+
+        <article class="metric-card">
+            <span class="metric-label">Prioridade baixa</span>
+            <strong id="spotbugs-low">N/D</strong>
+            <small>SpotBugs</small>
+        </article>
+
+      </div>
+
+    </section>
+
+    <section class="reports">
+        <h2>Relatórios de Qualidade</h2>
+
+        <div class="report-grid">
+            {{REPORT_CARDS}}
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 WagnerSoft IT Solutions
+</footer>
+
+<script>
+async function loadMetrics() {
+    const setValue = (id, value, suffix = "") => {
+        document.getElementById(id).textContent =
+            value === null || value === undefined
+                ? "N/D"
+                : `${value}${suffix}`;
+    };
+
+    try {
+        const response = await fetch("./metrics.json", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Métricas indisponíveis");
+        }
+
+        const data = await response.json();
+
+        const jacoco = data.jacoco ?? {};
+        const spotbugs = data.spotbugs ?? {};
+
+        setValue("coverage-lines", jacoco.lines, "%");
+        setValue("coverage-branches", jacoco.branches, "%");
+
+        setValue("spotbugs-total", spotbugs.total);
+        setValue("spotbugs-high", spotbugs.high);
+        setValue("spotbugs-medium", spotbugs.medium);
+        setValue("spotbugs-low", spotbugs.low);
+
+        const coverage = Number(jacoco.lines);
+
+        if (
+            jacoco.lines !== null &&
+            jacoco.lines !== undefined &&
+            Number.isFinite(coverage)
+        ) {
+            document.getElementById("coverage-progress").style.width =
+                `${Math.max(0, Math.min(100, coverage))}%`;
+        }
+
+    } catch (error) {
+        console.warn("Não foi possível carregar as métricas:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadMetrics);
+</script>
+
+</body>
+
+</html>
