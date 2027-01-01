@@ -51,7 +51,7 @@ public class MesoRegiaoController {
   @Operation(summary = "Consulta de mesorregiao por ID.", description = "Deverá ser informado o ID da mesorregião.")
   @ApiResponse(responseCode = "200", description = "Informação de mesorregião.")
   @ApiStandardErrors
-  public ResponseEntity<MesoRegiaoDTO> consultarPorId(@Parameter(description = "id", example = "1") @RequestParam final Integer id) {
+  public ResponseEntity<MesoRegiaoDTO> consultarPorId(@Parameter(description = "id", example = "1") @RequestParam("id") final Integer id) {
 
     MesoRegiaoDTO result = svc.consultById(id);
 

@@ -51,7 +51,7 @@ public class MicroRegiaoController {
   @Operation(summary = "Consulta de microrregiao por ID.", description = "Deverá ser informado o ID da microrregião.")
   @ApiResponse(responseCode = "200", description = "Informação de microrregião.")
   @ApiStandardErrors
-  public ResponseEntity<MicroRegiaoDTO> consultarPorId(@Parameter(description = "id", example = "1") @RequestParam final Integer id) {
+  public ResponseEntity<MicroRegiaoDTO> consultarPorId(@Parameter(description = "id", example = "1") @RequestParam("id") final Integer id) {
 
     MicroRegiaoDTO result = svc.consultById(id);
 

@@ -2,7 +2,7 @@ package br.com.wagnersoft.babilonia.security;
 
 import java.io.IOException;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -19,12 +19,12 @@ import jakarta.servlet.http.HttpServletResponse;
  * @version 1.0
  */
 @Component
-@ConfigurationProperties(prefix = "security.apikey")
 public class ApiKeyFilter extends OncePerRequestFilter {
 
   private static final String API_KEY_HEADER = "x-api-key";
 
-  private String xApiKey;
+  @Value("${security.apikey}")
+  private String apiKey;
   
   @Override
   protected void doFilterInternal(HttpServletRequest request,
@@ -38,8 +38,9 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 	  
     String userKey = request.getHeader(API_KEY_HEADER);
 
-    if (xApiKey.equals(userKey)) {
-      filterChain.doFilter(request, response);
+
+    if (apiKey != null && !apiKey.isBlank() && apiKey.equals(userKey)) {
+        filterChain.doFilter(request, response);
     } else {
       response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
       response.getWriter().write("API Key inválida ou ausente");
@@ -47,12 +48,4 @@ public class ApiKeyFilter extends OncePerRequestFilter {
 
   }
 
-  public String getxApiKey() {
-    return xApiKey;
-  }
-
-  public void setxApiKey(String xApiKey) {
-    this.xApiKey = xApiKey;
-  }
-  
 }
