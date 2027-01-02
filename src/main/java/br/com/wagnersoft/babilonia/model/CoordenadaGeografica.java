@@ -1,5 +1,7 @@
 package br.com.wagnersoft.babilonia.model;
 
+import java.io.Serializable;
+
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -15,9 +17,9 @@ import lombok.Setter;
  * <p>Coordenadas geográficas (latitude, longitude e altitude) de uma {@link Localidade localidade}.
  * <p>Permite calcular a distância de uma outra localidade com a fórmula de Haversine.</p>
  * 
- * @author Wagner Lopes
  * @since 1.0
  * @version 1.0
+ * @author Wagner Lopes
  */
 @Getter
 @Setter
@@ -25,7 +27,10 @@ import lombok.Setter;
 @AllArgsConstructor
 @EqualsAndHashCode
 @Embeddable
-public class CoordenadaGeografica {
+public class CoordenadaGeografica implements Serializable {
+
+  /** serialVersionUID. */
+  private static final long serialVersionUID = 1L;
 
   @DecimalMin(value = "-90.0", message = "A latitude deve ser maior ou igual a -90.0")
   @DecimalMax(value = "90.0", message = "A latitude deve ser menor ou igual a 90.0")

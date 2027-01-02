@@ -1,11 +1,16 @@
 package br.com.wagnersoft.babilonia.security;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.security.KeyFactory;
 import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
@@ -14,6 +19,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -40,12 +46,24 @@ public class JwtUtilities {
 
   private final String token;
 
-  public JwtUtilities(JwtProperties props) {
+  private String keystorePassword;
+
+  private String keystoreAlias;
+
+  public JwtUtilities(JwtProperties props,
+      @Value("${security.keystore.password}") String keystorePassword,
+      @Value("${security.keystore.alias}") String keystoreAlias) {
+    
     this.token = props.getToken();
+    this.keystorePassword = keystorePassword;
+    this.keystoreAlias = keystoreAlias;
+    
     this.parsedPublicKey = loadPublicKey();
     this.parsedPrivateKey = loadPrivateKey();
+
+    LOGGER.debug("Private = {} {} {}", parsedPrivateKey.getAlgorithm(), parsedPrivateKey.getFormat(), parsedPrivateKey.getEncoded());
+
     LOGGER.info("{}", token);
-    LOGGER.info("Private = {} {} {}", parsedPrivateKey.getAlgorithm(), parsedPrivateKey.getFormat(), parsedPrivateKey.getEncoded());
     LOGGER.info("Public = {}", parsedPublicKey);
   }
 
@@ -86,10 +104,9 @@ public class JwtUtilities {
     ClassPathResource resource = new ClassPathResource("babilonia.p12");
     try (InputStream is = resource.getInputStream()) {
       KeyStore ks = KeyStore.getInstance("PKCS12");
-      ks.load(is, "wl1234".toCharArray());
-      String alias = "babilonia";
-      return (PrivateKey) ks.getKey(alias, "wl1234".toCharArray());
-    } catch (Exception e) {
+      ks.load(is, keystorePassword.toCharArray());
+      return (PrivateKey) ks.getKey(keystoreAlias, keystorePassword.toCharArray());
+    } catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException | UnrecoverableKeyException e) {
       LOGGER.error("Erro ao carregar chave privada do keystore", e);
       throw new RuntimeException("Falha ao carregar chave privada", e);
     }
@@ -99,26 +116,24 @@ public class JwtUtilities {
     ClassPathResource resource = new ClassPathResource("babilonia.p12");
     try (InputStream is = resource.getInputStream()) {
       KeyStore ks = KeyStore.getInstance("PKCS12");
-      ks.load(is, "wl1234".toCharArray());
-      String alias = "babilonia";
-      Certificate cert = ks.getCertificate(alias);
+      ks.load(is, keystorePassword.toCharArray());
+      Certificate cert = ks.getCertificate(keystoreAlias);
       if (cert == null) {
-        throw new RuntimeException("Certificado não encontrado para alias: " + alias);
+        throw new RuntimeException("Certificado não encontrado para alias: " + keystoreAlias);
       }
       return cert.getPublicKey();
-    } catch (Exception e) {
+    } catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
       LOGGER.error("Erro ao carregar chave pública do keystore", e);
       throw new RuntimeException("Falha ao carregar chave pública", e);
     }
   }
 
 
-  /** Exemplo de carregamento de chave pública no formato PEM
+  /** Exemplo de carregamento de chave pública no formato PEM.
    * @param publicKeyPem formato string
    * @return PublicKey
    */
-  @SuppressWarnings("unused")
-  private static PublicKey parsePublicKey(String publicKeyPem) {
+  public static PublicKey parsePublicKey(String publicKeyPem) {
     try {
       String sanitized = publicKeyPem
           .replace("-----BEGIN PUBLIC KEY-----", "")
@@ -130,7 +145,7 @@ public class JwtUtilities {
       return (RSAPublicKey) keyFactory.generatePublic(keySpec);
     } catch (Exception e) {
       LOGGER.error("Erro crítico: Não foi possível carregar a chave pública RSA configurada.", e);
-      throw new IllegalStateException("Falha catastrófica ao inicializar chaves de segurança da API.", e);
+      throw new IllegalStateException("Falha catastrófica ao inicializar chaves de segurança.", e);
     }
   }  
 

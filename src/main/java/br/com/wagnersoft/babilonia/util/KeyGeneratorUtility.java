@@ -33,12 +33,13 @@ public class KeyGeneratorUtility {
 
   public static void keyParGenerator(String alias) throws IOException {
 
-    KeyPairGenerator keyGen = null;
+    KeyPairGenerator keyGen;
 
     try {
       keyGen = KeyPairGenerator.getInstance("RSA");
     } catch (NoSuchAlgorithmException e) {
-      LOGGER.error("{}", e.getMessage());
+      LOGGER.error("Erro ao inicializar o gerador de chaves RSA", e);
+      throw new IOException("Algoritmo RSA não disponível", e);
     }
 
     keyGen.initialize(2048);

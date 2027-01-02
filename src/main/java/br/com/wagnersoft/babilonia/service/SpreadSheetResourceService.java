@@ -1,5 +1,6 @@
 package br.com.wagnersoft.babilonia.service;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -82,7 +83,7 @@ public class SpreadSheetResourceService {
       reader.getRepository().saveAll(entidadesUnicas.values());
       LOGGER.info("{} processadas e salvas = {}", reader.getEntityName(), entidadesUnicas.size());
 
-    } catch (Exception e) {
+    } catch (IOException e) {
       throw new RuntimeException("Erro ao carregar o arquivo xls do resources", e);
     }
   }

@@ -1,16 +1,19 @@
 package br.com.wagnersoft.babilonia.service;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.JsonNode;
@@ -43,9 +46,15 @@ public class IbgeService {
 
   private final ObjectMapper mapper;
 
-  public IbgeService() {
+  private String ibgeDadosUrl;
+
+  private Long ibgeDadosTimeout;
+  
+  public IbgeService(@Value("${app.ibge-dados.url}") String ibgeDadosUrl, @Value("${app.ibge-dados.timeout}") Long ibgeDadosTimeout) {
     this.httpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
     this.mapper = new ObjectMapper();
+    this.ibgeDadosUrl = ibgeDadosUrl;
+    this.ibgeDadosTimeout = ibgeDadosTimeout;
     this.initCache();
   }
 
@@ -53,11 +62,10 @@ public class IbgeService {
 
     try {
 
-      String url = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado";
-
       HttpRequest request = HttpRequest.newBuilder()
-          .uri(URI.create(url))
+          .uri(URI.create(ibgeDadosUrl))
           .header("Accept", "application/json")
+          .timeout(Duration.ofSeconds(ibgeDadosTimeout))
           .GET()
           .build();
 
@@ -75,8 +83,10 @@ public class IbgeService {
         String munUf = node.get("UF-sigla").asString();
         municipios.put(chave(munNome, munUf), munId);
       }
+      
       LOGGER.info("Total = {}", municipios.size());
-    } catch (Exception e) {
+      
+    } catch (IOException | InterruptedException e) {
       throw new RuntimeException("Erro ao consultar municípios", e);
     }
 
