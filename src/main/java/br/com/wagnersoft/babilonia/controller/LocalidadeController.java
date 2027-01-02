@@ -70,7 +70,7 @@ public class LocalidadeController {
   @Operation(summary = "Consulta localidades de um município.", description = "mapa com o id e a descricao.")
   @ApiResponse(responseCode = "200", description = "Informação de localidade.")
   @ApiStandardErrors  
-  public ResponseEntity<Map<Integer, String>> municipioLocalidades(@Parameter(description = "Código IBGE", example = "3524006") @RequestParam final Long ibgeId) {
+  public ResponseEntity<Map<Integer, String>> municipioLocalidades(@Parameter(description = "Código IBGE", example = "3524006") @RequestParam("ibgeId") final Long ibgeId) {
     final Map<Integer, String> result = this.svc.listByMunicipio(ibgeId);
     LOGGER.debug("{}", result);
     return ResponseEntity.ok(result);
@@ -80,7 +80,7 @@ public class LocalidadeController {
   @Operation(summary = "Consulta a localidade por ID.", description = "Deverá ser informado o ID da localidade.")
   @ApiResponse(responseCode = "200", description = "Informação de localidade.")
   @ApiStandardErrors  
-  public ResponseEntity<GeoJsonDTO> consultarLocalidade(@Parameter(description = "ID", example = "1") @RequestParam final Integer id) {
+  public ResponseEntity<GeoJsonDTO> consultarLocalidade(@Parameter(description = "ID", example = "1") @RequestParam("id") final Integer id) {
 
     HttpHeaders headers = new HttpHeaders();
     headers.add("Access-Control-Allow-Origin", "*");
@@ -99,7 +99,7 @@ public class LocalidadeController {
   @ApiStandardErrors  
   public ResponseEntity<List<LocalidadeDTO>> consultarLocalidade(
       @Parameter(description = "descricao", example = "Maracá")
-      @RequestParam String descricao) {
+      @RequestParam("descricao") String descricao) {
     final List<LocalidadeDTO> result = this.svc.consultByDescricao(descricao);
     LOGGER.debug("{}", result);
     return ResponseEntity.ok(result);
@@ -110,8 +110,8 @@ public class LocalidadeController {
   @ApiResponse(responseCode = "200", description = "Distância entre duas localidades localidade.")
   @ApiStandardErrors  
   public ResponseEntity<Object> consultarDistancia(
-      @Parameter(description = "ID da origem", example = "1") @RequestParam Integer origem,
-      @Parameter(description = "ID do destino", example = "2") @RequestParam Integer destino) {
+      @Parameter(description = "ID da origem", example = "1") @RequestParam("origem") Integer origem,
+      @Parameter(description = "ID do destino", example = "2") @RequestParam("destino") Integer destino) {
     LocalidadeDTO local1 = this.svc.consultById(origem);
     LocalidadeDTO local2 = this.svc.consultById(destino);
     double dkm = Math.round(this.svc.distancia(origem, destino) / 1000.0);

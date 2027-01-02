@@ -53,7 +53,7 @@ public class DistritoController {
   @Operation(summary = "Consulta de distrito por ID.", description = "Deverá ser informado o ID do distrito.")
   @ApiResponse(responseCode = "200", description = "Informação de distrito.")
   @ApiStandardErrors
-  public ResponseEntity<DistritoDTO> consultarPorId(@Parameter(description = "id", example = "1234") @RequestParam final Integer id) {
+  public ResponseEntity<DistritoDTO> consultarPorId(@Parameter(description = "id", example = "1234") @RequestParam("id") final Integer id) {
 
     final DistritoDTO result = svc.consultById(id);
 
@@ -68,7 +68,7 @@ public class DistritoController {
   @ApiStandardErrors  
   public ResponseEntity<List<DistritoDTO>> consultarDistrito(
       @Parameter(description = "descricao", example = "Maracá")
-      @RequestParam String descricao) {
+      @RequestParam("descricao") String descricao) {
     final List<DistritoDTO> result = this.svc.consultByDescricao(descricao);
     LOGGER.debug("{}", result);
     return ResponseEntity.ok(result);

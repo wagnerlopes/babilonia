@@ -51,7 +51,7 @@ public class UfController {
   @Operation(summary = "Consulta de UF por sigla.", description = "Deverá ser informado a sigla da UF.")
   @ApiResponse(responseCode = "200", description = "Informação de UF.")
   @ApiStandardErrors
-  public ResponseEntity<UfDTO> consultarPorSigla(@Parameter(description = "sigla", example = "DF") @RequestParam final String sigla) {
+  public ResponseEntity<UfDTO> consultarPorSigla(@Parameter(description = "sigla", example = "DF") @RequestParam("sigla") final String sigla) {
 
     UfDTO result = svc.consultBySigla(sigla);
 
